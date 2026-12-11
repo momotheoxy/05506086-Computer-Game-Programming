@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <_TicTacToeBuilderProject>$(MSBuildThisFileDirectory)TicTacToe.Content.csproj</_TicTacToeBuilderProject>
+    <_TicTacToeAssets>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', 'Assets'))</_TicTacToeAssets>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(_TicTacToeBuilderProject)" ReferenceOutputAssembly="false" Private="false" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="BuildContent" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(MonoGamePlatform)' != ''">
+    <PropertyGroup>
+      <_TicTacToeContentOutput>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(OutputPath)'))</_TicTacToeContentOutput>
+      <_TicTacToeContentCache>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'Content'))</_TicTacToeContentCache>
+    </PropertyGroup>
+    <MakeDir Directories="$(_TicTacToeContentOutput);$(_TicTacToeContentCache)" />
+    <Exec WorkingDirectory="$(MSBuildThisFileDirectory)" Command="dotnet run --no-build --project &quot;$(_TicTacToeBuilderProject)&quot; --configuration &quot;$(Configuration)&quot; -- build -p $(MonoGamePlatform) -g Reach -s &quot;$(_TicTacToeAssets)&quot; -o &quot;$(_TicTacToeContentOutput)&quot; -i &quot;$(_TicTacToeContentCache)&quot;" />
+  </Target>
+</Project>
