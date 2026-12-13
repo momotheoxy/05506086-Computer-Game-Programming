@@ -1,6 +1,5 @@
 <Project>
   <PropertyGroup>
-    <_TicTacToeBuilderDirectory>$(MSBuildThisFileDirectory)</_TicTacToeBuilderDirectory>
     <_TicTacToeBuilderProject>$(MSBuildThisFileDirectory)TicTacToe.Content.csproj</_TicTacToeBuilderProject>
     <_TicTacToeAssets>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', 'Assets'))</_TicTacToeAssets>
     <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
@@ -8,31 +7,16 @@
   <ItemGroup>
     <ProjectReference Include="$(_TicTacToeBuilderProject)" ReferenceOutputAssembly="false" Private="false" PrivateAssets="all" />
   </ItemGroup>
-
-  <!-- Use a distinct target name and run after the normal desktop game build. -->
   <Target Name="BuildTicTacToeGameContent" AfterTargets="Build" DependsOnTargets="ResolveProjectReferences"
           Condition="'$(DesignTimeBuild)' != 'true' and '$(MonoGamePlatform)' != ''">
     <PropertyGroup>
-      <!-- Avoid a trailing backslash escaping the closing quote on Windows. -->
-      <_TicTacToeContentOutput>$([MSBuild]::NormalizePath('$(TargetDir)'))</_TicTacToeContentOutput>
-      <_TicTacToeContentOutput>$([System.Text.RegularExpressions.Regex]::Replace('$(_TicTacToeContentOutput)', '[\\/]+
+      <!-- Trim directory separators so Windows cannot escape the closing command-line quote. -->
+      <_TicTacToeContentOutput>$([System.Text.RegularExpressions.Regex]::Replace('$(TargetDir)', '[\\/]+$', ''))</_TicTacToeContentOutput>
       <_TicTacToeContentCache>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'Content'))</_TicTacToeContentCache>
     </PropertyGroup>
     <MakeDir Directories="$(_TicTacToeContentOutput);$(_TicTacToeContentCache)" />
     <Message Importance="high" Text="Building Tic-Tac-Toe content into $(_TicTacToeContentOutput)/Content" />
     <Exec WorkingDirectory="$(MSBuildProjectDirectory)/.." StandardOutputImportance="high" StandardErrorImportance="high" Command="dotnet run --no-build --project &quot;$(_TicTacToeBuilderProject)&quot; --configuration &quot;$(Configuration)&quot; -- build -p $(MonoGamePlatform) -g Reach -s &quot;$(_TicTacToeAssets)&quot; -o &quot;$(_TicTacToeContentOutput)&quot; -i &quot;$(_TicTacToeContentCache)&quot;" />
-    <ItemGroup>
-      <_TicTacToeRequiredContent Include="$(_TicTacToeContentOutput)/Content/Line.xnb;$(_TicTacToeContentOutput)/Content/Circle.xnb;$(_TicTacToeContentOutput)/Content/Cross.xnb" />
-    </ItemGroup>
-    <Error Condition="!Exists('%(_TicTacToeRequiredContent.Identity)')" Text="Content Builder did not generate %(_TicTacToeRequiredContent.Identity)." />
-  </Target>
-</Project>
-, ''))</_TicTacToeContentOutput>
-      <_TicTacToeContentCache>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'Content'))</_TicTacToeContentCache>
-    </PropertyGroup>
-    <MakeDir Directories="$(_TicTacToeContentOutput);$(_TicTacToeContentCache)" />
-    <Message Importance="high" Text="Building Tic-Tac-Toe content into $(_TicTacToeContentOutput)/Content" />
-    <Exec WorkingDirectory="$(_TicTacToeBuilderDirectory)" Command="dotnet run --no-build --project &quot;$(_TicTacToeBuilderProject)&quot; --configuration &quot;$(Configuration)&quot; -- build -p $(MonoGamePlatform) -g Reach -s &quot;$(_TicTacToeAssets)&quot; -o &quot;$(_TicTacToeContentOutput)&quot; -i &quot;$(_TicTacToeContentCache)&quot;" />
     <ItemGroup>
       <_TicTacToeRequiredContent Include="$(_TicTacToeContentOutput)/Content/Line.xnb;$(_TicTacToeContentOutput)/Content/Circle.xnb;$(_TicTacToeContentOutput)/Content/Cross.xnb" />
     </ItemGroup>
