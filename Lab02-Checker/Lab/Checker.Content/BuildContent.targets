@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup>
+    <_CheckerBuilderProject>$(MSBuildThisFileDirectory)Checker.Content.csproj</_CheckerBuilderProject>
+    <_CheckerAssets>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', 'Assets'))</_CheckerAssets>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(_CheckerBuilderProject)" ReferenceOutputAssembly="false" Private="false" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="BuildCheckerGameContent" AfterTargets="Build" DependsOnTargets="ResolveProjectReferences"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(MonoGamePlatform)' != ''">
+    <PropertyGroup>
+      <!-- Trim directory separators so Windows cannot escape the closing command-line quote. -->
+      <_CheckerContentOutput>$([System.Text.RegularExpressions.Regex]::Replace('$(TargetDir)', '[\\/]+$', ''))</_CheckerContentOutput>
+      <_CheckerContentCache>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'Content'))</_CheckerContentCache>
+    </PropertyGroup>
+    <MakeDir Directories="$(_CheckerContentOutput);$(_CheckerContentCache)" />
+    <Message Importance="high" Text="Building Checkers content into $(_CheckerContentOutput)/Content" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)/.." StandardOutputImportance="high" StandardErrorImportance="high" Command="dotnet run --no-build --project &quot;$(_CheckerBuilderProject)&quot; --configuration &quot;$(Configuration)&quot; -- build -p $(MonoGamePlatform) -g Reach -s &quot;$(_CheckerAssets)&quot; -o &quot;$(_CheckerContentOutput)&quot; -i &quot;$(_CheckerContentCache)&quot;" />
+    <ItemGroup>
+      <_CheckerRequiredContent Include="$(_CheckerContentOutput)/Content/Chip.xnb;$(_CheckerContentOutput)/Content/Horse.xnb" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_CheckerRequiredContent.Identity)')" Text="Content Builder did not generate %(_CheckerRequiredContent.Identity)." />
+  </Target>
+</Project>
