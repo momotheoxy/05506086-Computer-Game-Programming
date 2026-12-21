@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup>
+    <_TicTacToeBuilderProject>$(MSBuildThisFileDirectory)TicTacToe.Content.csproj</_TicTacToeBuilderProject>
+    <_TicTacToeAssets>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', 'Assets'))</_TicTacToeAssets>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(_TicTacToeBuilderProject)" ReferenceOutputAssembly="false" Private="false" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="BuildTicTacToeGameContent" AfterTargets="Build" DependsOnTargets="ResolveProjectReferences"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(MonoGamePlatform)' != ''">
+    <PropertyGroup>
+      <!-- Trim directory separators so Windows cannot escape the closing command-line quote. -->
+      <_TicTacToeContentOutput>$([System.Text.RegularExpressions.Regex]::Replace('$(TargetDir)', '[\\/]+$', ''))</_TicTacToeContentOutput>
+      <_TicTacToeContentCache>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'Content'))</_TicTacToeContentCache>
+    </PropertyGroup>
+    <MakeDir Directories="$(_TicTacToeContentOutput);$(_TicTacToeContentCache)" />
+    <Message Importance="high" Text="Building Tic-Tac-Toe content into $(_TicTacToeContentOutput)/Content" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)/.." StandardOutputImportance="high" StandardErrorImportance="high" Command="dotnet run --no-build --project &quot;$(_TicTacToeBuilderProject)&quot; --configuration &quot;$(Configuration)&quot; -- build -p $(MonoGamePlatform) -g Reach -s &quot;$(_TicTacToeAssets)&quot; -o &quot;$(_TicTacToeContentOutput)&quot; -i &quot;$(_TicTacToeContentCache)&quot;" />
+    <ItemGroup>
+      <_TicTacToeRequiredContent Include="$(_TicTacToeContentOutput)/Content/Line.xnb;$(_TicTacToeContentOutput)/Content/Circle.xnb;$(_TicTacToeContentOutput)/Content/Cross.xnb" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_TicTacToeRequiredContent.Identity)')" Text="Content Builder did not generate %(_TicTacToeRequiredContent.Identity)." />
+  </Target>
+</Project>
