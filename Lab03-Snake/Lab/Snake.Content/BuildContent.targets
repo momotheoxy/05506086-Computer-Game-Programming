@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup>
+    <_SnakeBuilderProject>$(MSBuildThisFileDirectory)Snake.Content.csproj</_SnakeBuilderProject>
+    <_SnakeAssets>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', 'Assets'))</_SnakeAssets>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(_SnakeBuilderProject)" ReferenceOutputAssembly="false" Private="false" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="BuildSnakeGameContent" AfterTargets="Build" DependsOnTargets="ResolveProjectReferences"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(MonoGamePlatform)' != ''">
+    <PropertyGroup>
+      <!-- Trim directory separators so Windows cannot escape the closing command-line quote. -->
+      <_SnakeContentOutput>$([System.Text.RegularExpressions.Regex]::Replace('$(TargetDir)', '[\\/]+$', ''))</_SnakeContentOutput>
+      <_SnakeContentCache>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'Content'))</_SnakeContentCache>
+    </PropertyGroup>
+    <MakeDir Directories="$(_SnakeContentOutput);$(_SnakeContentCache)" />
+    <Message Importance="high" Text="Building Snake content into $(_SnakeContentOutput)/Content" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)/.." StandardOutputImportance="high" StandardErrorImportance="high" Command="dotnet run --no-build --project &quot;$(_SnakeBuilderProject)&quot; --configuration &quot;$(Configuration)&quot; -- build -p $(MonoGamePlatform) -g Reach -s &quot;$(_SnakeAssets)&quot; -o &quot;$(_SnakeContentOutput)&quot; -i &quot;$(_SnakeContentCache)&quot;" />
+    <ItemGroup>
+      <_SnakeRequiredContent Include="$(_SnakeContentOutput)/Content/Pellet.xnb;$(_SnakeContentOutput)/Content/GameFont.xnb" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_SnakeRequiredContent.Identity)')" Text="Content Builder did not generate %(_SnakeRequiredContent.Identity)." />
+  </Target>
+</Project>
